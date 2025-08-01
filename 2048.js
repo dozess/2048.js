@@ -21,16 +21,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const originalBoard = JSON.parse(JSON.stringify(board));
     switch (e.key) {
       case "ArrowLeft":
-        moveLeft();
+        move("left");
         break;
       case "ArrowRight":
-        moveRight();
+        move("right");
         break;
       case "ArrowUp":
-        moveUp();
+        move("up");
         break;
       case "ArrowDown":
-        moveDown();
+        move("down");
         break;
       default:
         return;
@@ -80,16 +80,56 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Move Left
-  function moveLeft() {
+  // Generic move function
+  function move(direction) {
+    let rotatedBoard = board;
+    let rotations = 0;
+
+    // Rotate board based on direction
+    switch (direction) {
+      case "right":
+        rotatedBoard = rotateBoard(2); // 180 degrees
+        rotations = 2;
+        break;
+      case "up":
+        rotatedBoard = rotateBoard(1); // 90 degrees
+        rotations = 1;
+        break;
+      case "down":
+        rotatedBoard = rotateBoard(3); // 270 degrees
+        rotations = 3;
+        break;
+      default:
+        // No rotation for left
+        break;
+    }
+
+    // Perform move on rotated board (treat as left move)
+    const movedBoard = moveLeft(rotatedBoard);
+
+    // Rotate back to original orientation
+    for (let i = 0; i < rotations; i++) {
+      movedBoard.board = rotateBoard(1);
+    }
+
+    // Update the board
+    board = movedBoard.board;
+    score = movedBoard.score;
+  }
+
+  // Move left (generic function for all directions after rotation)
+  function moveLeft(currentBoard = board) {
+    let newBoard = currentBoard.map(row => [...row]);
+    let newScore = score;
+
     for (let row = 0; row < 4; row++) {
       let newRow = [0, 0, 0, 0];
       let index = 0;
 
       // Step 1: Shift non-zero tiles to the left
       for (let col = 0; col < 4; col++) {
-        if (board[row][col] !== 0) {
-          newRow[index++] = board[row][col];
+        if (newBoard[row][col] !== 0) {
+          newRow[index++] = newBoard[row][col];
         }
       }
 
@@ -97,12 +137,12 @@ document.addEventListener("DOMContentLoaded", () => {
       for (let i = 0; i < 3; i++) {
         if (newRow[i] !== 0 && newRow[i] === newRow[i + 1]) {
           newRow[i] *= 2;
-          score += newRow[i];
+          newScore += newRow[i];
           newRow[i + 1] = 0; // Clear the second tile
         }
       }
 
-      // Step 3: Shift again to fill the zeros
+      // Step 3: Shift again to fill zeros
       index = 0;
       for (let i = 0; i < 4; i++) {
         if (newRow[i] !== 0) {
@@ -110,122 +150,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // Update the board
+      // Update the row
       for (let col = 0; col < 4; col++) {
-        board[row][col] = newRow[col];
+        newBoard[row][col] = newRow[col];
       }
     }
+
+    return { board: newBoard, score: newScore };
   }
 
-  // Move Right
-  function moveRight() {
-    for (let row = 0; row < 4; row++) {
-      let newRow = [0, 0, 0, 0];
-      let index = 3;
-
-      // Step 1: Shift non-zero tiles to the right
-      for (let col = 3; col >= 0; col--) {
-        if (board[row][col] !== 0) {
-          newRow[index--] = board[row][col];
-        }
-      }
-
-      // Step 2: Merge adjacent tiles
-      for (let i = 3; i > 0; i--) {
-        if (newRow[i] !== 0 && newRow[i] === newRow[i - 1]) {
-          newRow[i] *= 2;
-          score += newRow[i];
-          newRow[i - 1] = 0;
-        }
-      }
-
-      // Step 3: Shift again to fill zeros
-      index = 3;
-      for (let i = 3; i >= 0; i--) {
-        if (newRow[i] !== 0) {
-          newRow[index--] = newRow[i];
-        }
-      }
-
-      // Update the board
-      for (let col = 0; col < 4; col++) {
-        board[row][col] = newRow[col];
-      }
+  // Rotate the board 90 degrees clockwise
+  function rotateBoard(times = 1) {
+    let rotated = [...board];
+    for (let i = 0; i < times; i++) {
+      rotated = rotate90(rotated);
     }
+    return rotated;
   }
 
-  // Move Up
-  function moveUp() {
-    for (let col = 0; col < 4; col++) {
-      let newCol = [0, 0, 0, 0];
-      let index = 0;
-
-      // Step 1: Shift non-zero tiles to the top
-      for (let row = 0; row < 4; row++) {
-        if (board[row][col] !== 0) {
-          newCol[index++] = board[row][col];
-        }
-      }
-
-      // Step 2: Merge adjacent tiles
-      for (let i = 0; i < 3; i++) {
-        if (newCol[i] !== 0 && newCol[i] === newCol[i + 1]) {
-          newCol[i] *= 2;
-          score += newCol[i];
-          newCol[i + 1] = 0;
-        }
-      }
-
-      // Step 3: Shift again to fill zeros
-      index = 0;
-      for (let i = 0; i < 4; i++) {
-        if (newCol[i] !== 0) {
-          newCol[index++] = newCol[i];
-        }
-      }
-
-      // Update the board
-      for (let row = 0; row < 4; row++) {
-        board[row][col] = newCol[row];
-      }
-    }
-  }
-
-  // Move Down
-  function moveDown() {
-    for (let col = 0; col < 4; col++) {
-      let newCol = [0, 0, 0, 0];
-      let index = 3;
-
-      // Step 1: Shift non-zero tiles to the bottom
-      for (let row = 3; row >= 0; row--) {
-        if (board[row][col] !== 0) {
-          newCol[index--] = board[row][col];
-        }
-      }
-
-      // Step 2: Merge adjacent tiles
-      for (let i = 3; i > 0; i--) {
-        if (newCol[i] !== 0 && newCol[i] === newCol[i - 1]) {
-          newCol[i] *= 2;
-          score += newCol[i];
-          newCol[i - 1] = 0;
-        }
-      }
-
-      // Step 3: Shift again to fill zeros
-      index = 3;
-      for (let i = 3; i >= 0; i--) {
-        if (newCol[i] !== 0) {
-          newCol[index--] = newCol[i];
-        }
-      }
-
-      // Update the board
-      for (let row = 0; row < 4; row++) {
-        board[row][col] = newCol[row];
-      }
-    }
+  // Helper function to rotate board 90 degrees clockwise
+  function rotate90(matrix) {
+    const size = 4;
+    const rotated = Array.from({ length: size }, (_, i) => {
+      return Array.from({ length: size }, (_, j) => {
+        return matrix[size - j - 1][i];
+      });
+    });
+    return rotated;
   }
 
   // Check if the game is over
