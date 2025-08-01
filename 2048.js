@@ -88,15 +88,15 @@ document.addEventListener("DOMContentLoaded", () => {
     // Rotate board based on direction
     switch (direction) {
       case "right":
-        rotatedBoard = rotateBoard(2); // 180 degrees
+        rotatedBoard = rotateBoard(board, 2); // 180 degrees
         rotations = 2;
         break;
       case "up":
-        rotatedBoard = rotateBoard(1); // 90 degrees
+        rotatedBoard = rotateBoard(board, 1); // 90 degrees
         rotations = 1;
         break;
       case "down":
-        rotatedBoard = rotateBoard(3); // 270 degrees
+        rotatedBoard = rotateBoard(board, 3); // 270 degrees
         rotations = 3;
         break;
       default:
@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Rotate back to original orientation
     for (let i = 0; i < rotations; i++) {
-      movedBoard.board = rotateBoard(1);
+      movedBoard.board = rotateBoard(movedBoard.board, 1);
     }
 
     // Update the board
@@ -160,8 +160,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Rotate the board 90 degrees clockwise
-  function rotateBoard(times = 1) {
-    let rotated = [...board];
+  function rotateBoard(boardToRotate, times = 1) {
+    let rotated = [...boardToRotate];
     for (let i = 0; i < times; i++) {
       rotated = rotate90(rotated);
     }
