@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     [0, 0, 0, 0],
   ];
   let score = 0;
-  let previousBoard = JSON.parse(JSON.stringify(board));
+
   // Initialize the board
   addRandomTile();
   addRandomTile();
@@ -61,183 +61,172 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Render the board
-function renderBoard() {
-  // Clear the board if it has more than 16 tiles
-  if (gameBoard.children.length !== 16) {
-    gameBoard.innerHTML = "";
-    for (let i = 0; i < 16; i++) {
-      const tile = document.createElement("div");
-      tile.classList.add("tile");
-      gameBoard.appendChild(tile);
-    }
-  }
+  function renderBoard() {
+    const tiles = Array.from(gameBoard.children);
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const index = row * 4 + col;
+        const tile = tiles[index];
+        const value = board[row][col];
 
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 4; col++) {
-      const index = row * 4 + col;
-      const tile = gameBoard.children[index];
-      const value = board[row][col];
-
-      if (value !== 0) {
-        tile.className = "tile tile-" + value;
-        tile.textContent = value;
-      } else {
         tile.className = "tile";
         tile.textContent = "";
+
+        if (value !== 0) {
+          tile.classList.add(`tile-${value}`);
+          tile.textContent = value;
+        }
       }
     }
   }
-}
-
 
   // Move Left
-function moveLeft() {
-  for (let row = 0; row < 4; row++) {
-    let newRow = [0, 0, 0, 0];
-    let index = 0;
+  function moveLeft() {
+    for (let row = 0; row < 4; row++) {
+      let newRow = [0, 0, 0, 0];
+      let index = 0;
 
-    // Step 1: Shift non-zero tiles to the left
-    for (let col = 0; col < 4; col++) {
-      if (board[row][col] !== 0) {
-        newRow[index++] = board[row][col];
+      // Step 1: Shift non-zero tiles to the left
+      for (let col = 0; col < 4; col++) {
+        if (board[row][col] !== 0) {
+          newRow[index++] = board[row][col];
+        }
       }
-    }
 
-    // Step 2: Merge adjacent tiles
-    for (let i = 0; i < 3; i++) {
-      if (newRow[i] !== 0 && newRow[i] === newRow[i + 1]) {
-        newRow[i] *= 2;
-        score += newRow[i];
-        newRow[i + 1] = 0; // Clear the second tile
+      // Step 2: Merge adjacent tiles
+      for (let i = 0; i < 3; i++) {
+        if (newRow[i] !== 0 && newRow[i] === newRow[i + 1]) {
+          newRow[i] *= 2;
+          score += newRow[i];
+          newRow[i + 1] = 0; // Clear the second tile
+        }
       }
-    }
 
-    // Step 3: Shift again to fill the zeros
-    index = 0;
-    for (let i = 0; i < 4; i++) {
-      if (newRow[i] !== 0) {
-        newRow[index++] = newRow[i];
+      // Step 3: Shift again to fill the zeros
+      index = 0;
+      for (let i = 0; i < 4; i++) {
+        if (newRow[i] !== 0) {
+          newRow[index++] = newRow[i];
+        }
       }
-    }
 
-    // Update the board
-    for (let col = 0; col < 4; col++) {
-      board[row][col] = newRow[col];
+      // Update the board
+      for (let col = 0; col < 4; col++) {
+        board[row][col] = newRow[col];
+      }
     }
   }
-}
 
   // Move Right
-function moveRight() {
-  for (let row = 0; row < 4; row++) {
-    let newRow = [0, 0, 0, 0];
-    let index = 3;
+  function moveRight() {
+    for (let row = 0; row < 4; row++) {
+      let newRow = [0, 0, 0, 0];
+      let index = 3;
 
-    // Step 1: Shift non-zero tiles to the right
-    for (let col = 3; col >= 0; col--) {
-      if (board[row][col] !== 0) {
-        newRow[index--] = board[row][col];
+      // Step 1: Shift non-zero tiles to the right
+      for (let col = 3; col >= 0; col--) {
+        if (board[row][col] !== 0) {
+          newRow[index--] = board[row][col];
+        }
       }
-    }
 
-    // Step 2: Merge adjacent tiles
-    for (let i = 3; i > 0; i--) {
-      if (newRow[i] !== 0 && newRow[i] === newRow[i - 1]) {
-        newRow[i] *= 2;
-        score += newRow[i];
-        newRow[i - 1] = 0;
+      // Step 2: Merge adjacent tiles
+      for (let i = 3; i > 0; i--) {
+        if (newRow[i] !== 0 && newRow[i] === newRow[i - 1]) {
+          newRow[i] *= 2;
+          score += newRow[i];
+          newRow[i - 1] = 0;
+        }
       }
-    }
 
-    // Step 3: Shift again to fill zeros
-    index = 3;
-    for (let i = 3; i >= 0; i--) {
-      if (newRow[i] !== 0) {
-        newRow[index--] = newRow[i];
+      // Step 3: Shift again to fill zeros
+      index = 3;
+      for (let i = 3; i >= 0; i--) {
+        if (newRow[i] !== 0) {
+          newRow[index--] = newRow[i];
+        }
       }
-    }
 
-    // Update the board
-    for (let col = 0; col < 4; col++) {
-      board[row][col] = newRow[col];
+      // Update the board
+      for (let col = 0; col < 4; col++) {
+        board[row][col] = newRow[col];
+      }
     }
   }
-}
 
   // Move Up
-function moveUp() {
-  for (let col = 0; col < 4; col++) {
-    let newCol = [0, 0, 0, 0];
-    let index = 0;
+  function moveUp() {
+    for (let col = 0; col < 4; col++) {
+      let newCol = [0, 0, 0, 0];
+      let index = 0;
 
-    // Step 1: Shift non-zero tiles to the top
-    for (let row = 0; row < 4; row++) {
-      if (board[row][col] !== 0) {
-        newCol[index++] = board[row][col];
+      // Step 1: Shift non-zero tiles to the top
+      for (let row = 0; row < 4; row++) {
+        if (board[row][col] !== 0) {
+          newCol[index++] = board[row][col];
+        }
       }
-    }
 
-    // Step 2: Merge adjacent tiles
-    for (let i = 0; i < 3; i++) {
-      if (newCol[i] !== 0 && newCol[i] === newCol[i + 1]) {
-        newCol[i] *= 2;
-        score += newCol[i];
-        newCol[i + 1] = 0;
+      // Step 2: Merge adjacent tiles
+      for (let i = 0; i < 3; i++) {
+        if (newCol[i] !== 0 && newCol[i] === newCol[i + 1]) {
+          newCol[i] *= 2;
+          score += newCol[i];
+          newCol[i + 1] = 0;
+        }
       }
-    }
 
-    // Step 3: Shift again to fill zeros
-    index = 0;
-    for (let i = 0; i < 4; i++) {
-      if (newCol[i] !== 0) {
-        newCol[index++] = newCol[i];
+      // Step 3: Shift again to fill zeros
+      index = 0;
+      for (let i = 0; i < 4; i++) {
+        if (newCol[i] !== 0) {
+          newCol[index++] = newCol[i];
+        }
       }
-    }
 
-    // Update the board
-    for (let row = 0; row < 4; row++) {
-      board[row][col] = newCol[row];
+      // Update the board
+      for (let row = 0; row < 4; row++) {
+        board[row][col] = newCol[row];
+      }
     }
   }
-}
 
   // Move Down
-function moveDown() {
-  for (let col = 0; col < 4; col++) {
-    let newCol = [0, 0, 0, 0];
-    let index = 3;
+  function moveDown() {
+    for (let col = 0; col < 4; col++) {
+      let newCol = [0, 0, 0, 0];
+      let index = 3;
 
-    // Step 1: Shift non-zero tiles to the bottom
-    for (let row = 3; row >= 0; row--) {
-      if (board[row][col] !== 0) {
-        newCol[index--] = board[row][col];
+      // Step 1: Shift non-zero tiles to the bottom
+      for (let row = 3; row >= 0; row--) {
+        if (board[row][col] !== 0) {
+          newCol[index--] = board[row][col];
+        }
       }
-    }
 
-    // Step 2: Merge adjacent tiles
-    for (let i = 3; i > 0; i--) {
-      if (newCol[i] !== 0 && newCol[i] === newCol[i - 1]) {
-        newCol[i] *= 2;
-        score += newCol[i];
-        newCol[i - 1] = 0;
+      // Step 2: Merge adjacent tiles
+      for (let i = 3; i > 0; i--) {
+        if (newCol[i] !== 0 && newCol[i] === newCol[i - 1]) {
+          newCol[i] *= 2;
+          score += newCol[i];
+          newCol[i - 1] = 0;
+        }
       }
-    }
 
-    // Step 3: Shift again to fill zeros
-    index = 3;
-    for (let i = 3; i >= 0; i--) {
-      if (newCol[i] !== 0) {
-        newCol[index--] = newCol[i];
+      // Step 3: Shift again to fill zeros
+      index = 3;
+      for (let i = 3; i >= 0; i--) {
+        if (newCol[i] !== 0) {
+          newCol[index--] = newCol[i];
+        }
       }
-    }
 
-    // Update the board
-    for (let row = 0; row < 4; row++) {
-      board[row][col] = newCol[row];
+      // Update the board
+      for (let row = 0; row < 4; row++) {
+        board[row][col] = newCol[row];
+      }
     }
   }
-}
-
 
   // Check if the game is over
   function isGameOver() {
