@@ -16,6 +16,47 @@ document.addEventListener("DOMContentLoaded", () => {
   renderBoard();
   updateScore();
 
+  // Create game over modal
+  const gameOverModal = document.createElement("div");
+  gameOverModal.id = "game-over-modal";
+  gameOverModal.style.display = "none";
+  gameOverModal.style.position = "fixed";
+  gameOverModal.style.top = "0";
+  gameOverModal.style.left = "0";
+  gameOverModal.style.width = "100%";
+  gameOverModal.style.height = "100%";
+  gameOverModal.style.backgroundColor = "rgba(0,0,0,0.5)";
+  gameOverModal.style.zIndex = "1000";
+  gameOverModal.style.justifyContent = "center";
+  gameOverModal.style.alignItems = "center";
+
+  const modalContent = document.createElement("div");
+  modalContent.style.backgroundColor = "#fff";
+  modalContent.style.padding = "20px";
+  modalContent.style.borderRadius = "8px";
+  modalContent.style.textAlign = "center";
+  modalContent.style.maxWidth = "300px";
+
+  const gameOverText = document.createElement("h2");
+  gameOverText.textContent = "Game Over.";
+  gameOverText.style.marginTop = "0";
+
+  const scoreStats = document.createElement("p");
+  scoreStats.id = "final-score";
+
+  const restartButton = document.createElement("button");
+  restartButton.textContent = "Restart Game";
+  restartButton.style.padding = "10px 20px";
+  restartButton.style.marginTop = "15px";
+  restartButton.style.cursor = "pointer";
+  restartButton.onclick = restartGame;
+
+  modalContent.appendChild(gameOverText);
+  modalContent.appendChild(scoreStats);
+  modalContent.appendChild(restartButton);
+  gameOverModal.appendChild(modalContent);
+  document.body.appendChild(gameOverModal);
+
   // Event listener for key presses
   document.addEventListener("keydown", (e) => {
     const originalBoard = JSON.parse(JSON.stringify(board));
@@ -46,9 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     // Check for game over after rendering
     if (isGameOver()) {
-      setTimeout(() => {
-        alert("Game Over!");
-      }, 0);
+      showGameOverModal();
     }
   });
 
@@ -203,5 +242,35 @@ document.addEventListener("DOMContentLoaded", () => {
   // Update the score display
   function updateScore() {
     scoreDisplay.textContent = "Score: " + score;
+  }
+
+  // Show game over modal
+  function showGameOverModal() {
+    const finalScoreElement = document.getElementById("final-score");
+    finalScoreElement.textContent = `Final Score: ${score}`;
+    gameOverModal.style.display = "flex";
+  }
+
+  // Restart the game
+  function restartGame() {
+    // Reset board and score
+    board = [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ];
+    score = 0;
+    
+    // Clear the modal
+    gameOverModal.style.display = "none";
+    
+    // Add initial tiles
+    addRandomTile();
+    addRandomTile();
+    
+    // Render and update score
+    renderBoard();
+    updateScore();
   }
 });
