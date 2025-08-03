@@ -93,11 +93,11 @@ document.addEventListener("DOMContentLoaded", () => {
         break;
       case "up":
         rotatedBoard = rotateBoard(board, 1); // 90 degrees
-        rotations = 1;
+        rotations = 3; // Fixed: should be 3 to undo 90 clockwise rotation
         break;
       case "down":
         rotatedBoard = rotateBoard(board, 3); // 270 degrees
-        rotations = 3;
+        rotations = 1; // Fixed: should be 1 to undo 270 clockwise rotation
         break;
       default:
         // No rotation for left
