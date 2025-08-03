@@ -35,13 +35,20 @@ document.addEventListener("DOMContentLoaded", () => {
       default:
         return;
     }
+    
+    // Only add a new tile if the board actually changed
     if (JSON.stringify(board) !== JSON.stringify(originalBoard)) {
       addRandomTile();
     }
+    
     renderBoard();
     updateScore();
+    
+    // Check for game over after rendering
     if (isGameOver()) {
-      alert("Game Over!");
+      setTimeout(() => {
+        alert("Game Over!");
+      }, 0);
     }
   });
 
