@@ -123,36 +123,38 @@ document.addEventListener("DOMContentLoaded", () => {
     let newScore = score;
 
     for (let row = 0; row < 4; row++) {
-      let newRow = [0, 0, 0, 0];
-      let index = 0;
-
-      // Step 1: Shift non-zero tiles to the left
+      // Step 1: Remove zeros and collect non-zero elements
+      let nonZeroElements = [];
       for (let col = 0; col < 4; col++) {
         if (newBoard[row][col] !== 0) {
-          newRow[index++] = newBoard[row][col];
+          nonZeroElements.push(newBoard[row][col]);
         }
       }
 
-      // Step 2: Merge adjacent tiles
-      for (let i = 0; i < 3; i++) {
-        if (newRow[i] !== 0 && newRow[i] === newRow[i + 1]) {
-          newRow[i] *= 2;
-          newScore += newRow[i];
-          newRow[i + 1] = 0; // Clear the second tile
+      // Step 2: Merge adjacent equal elements from left to right
+      let mergedElements = [];
+      let i = 0;
+      while (i < nonZeroElements.length) {
+        if (i < nonZeroElements.length - 1 && nonZeroElements[i] === nonZeroElements[i + 1]) {
+          // Merge the two elements
+          const mergedValue = nonZeroElements[i] * 2;
+          mergedElements.push(mergedValue);
+          newScore += mergedValue;
+          i += 2; // Skip both elements since they're merged
+        } else {
+          mergedElements.push(nonZeroElements[i]);
+          i++;
         }
       }
 
-      // Step 3: Shift again to fill zeros
-      index = 0;
-      for (let i = 0; i < 4; i++) {
-        if (newRow[i] !== 0) {
-          newRow[index++] = newRow[i];
-        }
+      // Step 3: Pad with zeros to make it 4 elements
+      while (mergedElements.length < 4) {
+        mergedElements.push(0);
       }
 
       // Update the row
       for (let col = 0; col < 4; col++) {
-        newBoard[row][col] = newRow[col];
+        newBoard[row][col] = mergedElements[col];
       }
     }
 
